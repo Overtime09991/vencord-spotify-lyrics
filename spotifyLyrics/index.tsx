@@ -16,6 +16,7 @@ import { dragMini, wasDragged } from "./mini";
 import { copyCard } from "./card";
 import { PARTICLES, Particles } from "./effects";
 import { BARS, BUTTONS, COVER_FRAMES, DiscordDecor, Frame, FRAMES, Mascot, MASCOTS, seasonLook, SEASONS } from "./decor";
+import { SeasonScene } from "./season";
 import { loadStickers, StickerPicker, Stickers } from "./stickers";
 import { About, Welcome } from "./brand";
 import { startUpdates, stopUpdates, UpdateRow } from "./autoupdate";
@@ -525,9 +526,14 @@ function SettingsPage(look: Look) {
                     </section>
                     <section>
                         <h3>Fenster</h3>
-                        {choices("frame", "Rahmen", "Rund ums große Fenster", FRAMES)}
-                        {choices("particles", "Partikel", "Im Sparmodus aus", PARTICLES)}
-                        {config.particles !== "aus" && slider("particleCount", "Menge", "Wie viele Partikel", 10, 90, 5)}
+                        {seasonLook(config.season) ? <div className="vc-row">
+                            <div><b>Rahmen und Partikel</b><span>Bestimmt gerade die Jahreszeit</span></div>
+                            <button className="vc-primary" onClick={() => settings.store.season = "aus"}>Selbst wählen</button>
+                        </div> : <>
+                            {choices("frame", "Rahmen", "Rund ums große Fenster", FRAMES)}
+                            {choices("particles", "Partikel", "Im Sparmodus aus", PARTICLES)}
+                        </>}
+                        {(seasonLook(config.season) || config.particles !== "aus") && slider("particleCount", "Menge", "Wie viele Partikel", 10, 90, 5)}
                         {choices("mascot", "Maskottchen", "Sitzt unten im Fenster und wippt zur Musik", MASCOTS)}
                         {choices("coverFrame", "Cover-Rahmen", "Unter „Läuft gerade“, ersetzt den Plattenspieler", COVER_FRAMES)}
                         {choices("bar", "Fortschrittsbalken", "Unten im Fenster", BARS)}
@@ -797,10 +803,12 @@ function Player() {
 
                         <Welcome choices={Object.keys(PRESETS)} choose={name => Object.assign(settings.store, { fxBg: 0, fxPattern: 0, fxFont: 0, fxLyric: 0, fxCorner: 0, fxCard: 0 }, PRESETS[name as keyof typeof PRESETS])} />
                         <OwnBackground />
-                        {!config.eco && <Particles kind={season?.particles ?? config.particles} count={config.particleCount} />}
+                        {season
+                            ? <SeasonScene name={season.name} count={config.particleCount} calm={config.eco} />
+                            : !config.eco && <Particles kind={config.particles} count={config.particleCount} />}
                         <Frame kind={season?.frame ?? config.frame} />
                         <Stickers />
-                        <Mascot kind={config.mascot} playing={playing} />
+                        <Mascot kind={config.mascot} playing={playing} season={season?.name} />
 
                         {!focus && frame.handles}
                         <div className="vc-corner">
@@ -811,7 +819,7 @@ function Player() {
 
                         {cinema && <Cinema lines={lyrics.lines} active={active} fill={fill} status={lyrics.status} cover={cover} title={track.name} artist={artists} />}
 
-                        <Library current={track.id} settingsPage={<SettingsPage cover={cover} accent={accent} title={track.name} artist={artists} />}>
+                        <Library current={track.id} settingsPage={<SettingsPage cover={cover} accent={season?.accent ?? accent} title={track.name} artist={artists} />}>
                             <div className="vc-now">
                                 <div className="vc-now-cover">
                                     {config.coverFrame !== "aus"

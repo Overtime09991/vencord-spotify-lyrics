@@ -11,11 +11,19 @@ export const COVER_FRAMES = [["aus", "Aus"], ["gold", "Goldrahmen"], ["polaroid"
 export const BARS = [["normal", "Normal"], ["welle", "Welle"], ["regenbogen", "Regenbogen"], ["note", "Note läuft mit"], ["leucht", "Leuchtend"]] as const;
 export const BUTTONS = [["normal", "Normal"], ["rund", "Rund"], ["eckig", "Eckig"], ["leucht", "Leuchtend"], ["glas", "Glas"]] as const;
 
-const LOOKS: Record<string, { particles: string; frame: string; accent: string; }> = {
-    fruehling: { particles: "blueten", frame: "girlande", accent: "#ff8fab" },
-    sommer: { particles: "blasen", frame: "lauf", accent: "#ffb302" },
-    halloween: { particles: "funken", frame: "girlande", accent: "#ff7a18" },
-    winter: { particles: "schnee", frame: "lichter", accent: "#8fe3ff" }
+const LOOKS: Record<string, { name: string; frame: string; accent: string; }> = {
+    fruehling: { name: "fruehling", frame: "aus", accent: "#ff8fab" },
+    sommer: { name: "sommer", frame: "aus", accent: "#ffb302" },
+    halloween: { name: "halloween", frame: "aus", accent: "#ff7a18" },
+    winter: { name: "winter", frame: "lichter", accent: "#8fe3ff" }
+};
+
+// Hüte usw. für das Maskottchen, als Text
+const COSTUMES: Record<string, string> = {
+    halloween: '<path fill="#2a1540" stroke="#b77bff" stroke-width="1.5" d="M14 20h52l-16-4L44 0 32 6l-4 10z"/><path fill="#ff7a18" d="M28 13h19l1 4H27z"/>',
+    winter: '<path fill="#e23b3b" d="M18 20C22 4 42-4 62 8l-8 2 4 10z"/><rect x="14" y="17" width="48" height="8" rx="4" fill="#fff"/><circle cx="63" cy="9" r="6" fill="#fff"/>',
+    sommer: '<g fill="#111"><rect x="22" y="39" width="16" height="11" rx="4"/><rect x="42" y="39" width="16" height="11" rx="4"/><path stroke="#111" stroke-width="2.5" d="M36 43h8"/></g>',
+    fruehling: '<g fill="#ffb3c8"><circle cx="58" cy="14" r="6"/><circle cx="66" cy="20" r="6"/><circle cx="63" cy="29" r="6"/><circle cx="53" cy="29" r="6"/><circle cx="50" cy="20" r="6"/></g><circle cx="58" cy="22" r="5" fill="#ffd166"/>'
 };
 
 // eine Jahreszeit überschreibt Partikel, Rahmen und Farbe; die eigenen Einstellungen bleiben gespeichert
@@ -44,7 +52,7 @@ const FIGURES: Record<string, string> = {
     geist: "M14 72V42c0-16 11-26 26-26s26 10 26 26v30l-9-7-8 7-9-7-9 7-8-7Z"
 };
 
-export function Mascot({ kind, playing }: { kind: string; playing: boolean; }) {
+export function Mascot({ kind, playing, season }: { kind: string; playing: boolean; season?: string; }) {
     if (!FIGURES[kind]) return null;
 
     return (
@@ -59,6 +67,7 @@ export function Mascot({ kind, playing }: { kind: string; playing: boolean; }) {
                 <circle cx="49" cy="45" r="4" />
             </g>
             <path d={playing ? "M32 55q8 8 16 0" : "M34 57h12"} fill="none" stroke="#14141a" strokeWidth="3" strokeLinecap="round" />
+            {season && <g dangerouslySetInnerHTML={{ __html: COSTUMES[season] }} />}
         </svg>
     );
 }

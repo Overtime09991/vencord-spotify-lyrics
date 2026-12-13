@@ -3083,3 +3083,146 @@ label.vc-row {
     border-color: #9b5cff;
     background: #9b5cff;
 }
+
+/* lange Auswahlen brechen um, statt rechts abgeschnitten zu werden */
+.vc-lyrics-window .vc-settings .vc-segment {
+    flex-wrap: wrap;
+    max-width: 100%;
+}
+
+.vc-lyrics-window .vc-settings .vc-segment button {
+    flex: 1 0 auto;
+    white-space: nowrap;
+}
+
+.vc-lyrics-window .vc-settings .vc-options {
+    overflow-x: hidden;
+}
+
+/* Jahreszeiten */
+.vc-season,
+.vc-season-tint {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    border-radius: inherit;
+    pointer-events: none;
+}
+
+.vc-season {
+    z-index: 4;
+}
+
+/* Farbstimmung: nur ein zarter Schleier, der Inhalt bleibt gut lesbar */
+.vc-season-tint {
+    opacity: 0.13;
+}
+
+.vc-season.halloween .vc-season-tint {
+    background: radial-gradient(70% 60% at 85% 0%, #ff7a18, transparent), linear-gradient(0deg, #ff5a00, #3b0a6b 55%, #12001f);
+    opacity: 0.24;
+}
+
+.vc-season.winter .vc-season-tint { background: linear-gradient(180deg, #bfe9ff, #2b6cb0 60%, #e8f7ff); }
+.vc-season.fruehling .vc-season-tint { background: linear-gradient(180deg, #ffc2d4, #5b8f5a 80%, #ffd166); }
+.vc-season.sommer .vc-season-tint { background: linear-gradient(180deg, #ffd166, #ff7b54 40%, #17a2b8 75%, #0e6f8a); }
+
+.vc-fly,
+.vc-prop {
+    position: absolute;
+}
+
+.vc-fly {
+    width: calc(var(--s) * 26px);
+    height: calc(var(--s) * 26px);
+    opacity: 0.85;
+}
+
+.vc-fly.faellt {
+    width: calc(var(--s) * 18px);
+    height: calc(var(--s) * 18px);
+    animation: vc-fall var(--t) linear infinite;
+}
+
+.vc-fly.flatter {
+    width: calc(var(--s) * 38px);
+    animation: vc-flutter var(--t) ease-in-out infinite alternate;
+}
+
+@keyframes vc-flutter {
+    25% { transform: translate(60px, -30px) scale(1, 0.7); }
+    50% { transform: translate(10px, 35px); }
+    75% { transform: translate(-55px, -10px) scale(1, 0.7); }
+    100% { transform: translate(30px, 20px); }
+}
+
+.vc-prop.eck { top: 0; width: 120px; height: 120px; opacity: 0.9; }
+.vc-prop.eck.links { left: 0; }
+.vc-prop.eck.rechts { right: 0; transform: scaleX(-1); }
+.vc-season.fruehling .vc-prop.eck { width: 54px; height: 54px; }
+
+.vc-prop.haengt {
+    width: 34px;
+    height: 34px;
+    transform-origin: 50% -90px;
+    animation: vc-swing 4s ease-in-out infinite alternate;
+}
+
+/* der Faden */
+.vc-prop.haengt.a { top: 86px; left: 42%; }
+.vc-prop.haengt.b { top: 54px; right: 24%; animation-delay: -2s; }
+.vc-season.halloween::before,
+.vc-season.halloween::after {
+    position: absolute;
+    top: 0;
+    width: 1px;
+    background: rgb(255 255 255 / 40%);
+    content: "";
+}
+.vc-season.halloween::before { left: calc(42% + 17px); height: 92px; }
+.vc-season.halloween::after { right: calc(24% + 17px); height: 60px; }
+
+@keyframes vc-swing {
+    from { transform: rotate(-7deg); }
+    to { transform: rotate(7deg); }
+}
+
+/* Dinge am Boden stehen über der Steuerleiste, rechts, damit nichts Wichtiges verdeckt wird */
+.vc-prop.boden { bottom: 74px; }
+.vc-prop.k1 { right: 108px; width: 62px; height: 58px; filter: drop-shadow(0 0 12px #ff7a18); }
+.vc-prop.k2 { right: 176px; width: 40px; height: 38px; filter: drop-shadow(0 0 9px #ff7a18); }
+.vc-prop.t1 { right: 104px; width: 66px; height: 88px; }
+.vc-prop.t2 { right: 164px; width: 44px; height: 58px; }
+.vc-prop.b1 { right: 110px; width: 34px; height: 34px; }
+.vc-prop.b2 { right: 150px; width: 24px; height: 24px; }
+.vc-prop.b3 { right: 182px; width: 30px; height: 30px; }
+.vc-prop.p1 { right: 100px; width: 90px; height: 112px; }
+.vc-prop.sonne { top: 40px; right: 34px; width: 92px; height: 92px; animation: vc-lyrics-spin 40s linear infinite; }
+
+/* Schneedecke bzw. Wellen über der Steuerleiste */
+.vc-ground {
+    position: absolute;
+    right: 0;
+    bottom: 72px;
+    left: 0;
+    height: 14px;
+}
+
+.vc-season.winter .vc-ground {
+    background: radial-gradient(circle at 30px 18px, #f4fbff 0 16px, transparent 17px) 0 0 / 56px 14px repeat-x;
+    opacity: 0.8;
+}
+
+.vc-season.sommer .vc-ground {
+    background: radial-gradient(circle at 20px 20px, #38c6e0 0 16px, transparent 17px) 0 0 / 40px 14px repeat-x;
+    opacity: 0.75;
+    animation: vc-wave 4s linear infinite;
+}
+
+@keyframes vc-wave {
+    to { background-position: 40px 0; }
+}
+
+.vc-lyrics-eco .vc-season * {
+    animation: none !important;
+}
