@@ -37,11 +37,11 @@ export function Frame({ kind }: { kind: string; }) {
 }
 
 // eigene kleine Figuren
-const FIGURES: Record<string, any> = {
-    blob: <path d="M12 58C12 30 24 18 40 18s28 12 28 40c0 10-12 12-28 12S12 68 12 58Z" />,
-    katze: <path d="M16 58V14l14 12h20l14-12v44c0 10-12 14-24 14S16 68 16 58Z" />,
-    robo: <path d="M16 24h20v-8h-3a5 5 0 1 1 14 0h-3v8h20v46H16Z" />,
-    geist: <path d="M14 72V42c0-16 11-26 26-26s26 10 26 26v30l-9-7-8 7-9-7-9 7-8-7Z" />
+const FIGURES: Record<string, string> = {
+    blob: "M12 58C12 30 24 18 40 18s28 12 28 40c0 10-12 12-28 12S12 68 12 58Z",
+    katze: "M16 58V14l14 12h20l14-12v44c0 10-12 14-24 14S16 68 16 58Z",
+    robo: "M16 24h20v-8h-3a5 5 0 1 1 14 0h-3v8h20v46H16Z",
+    geist: "M14 72V42c0-16 11-26 26-26s26 10 26 26v30l-9-7-8 7-9-7-9 7-8-7Z"
 };
 
 export function Mascot({ kind, playing }: { kind: string; playing: boolean; }) {
@@ -49,7 +49,7 @@ export function Mascot({ kind, playing }: { kind: string; playing: boolean; }) {
 
     return (
         <svg className={playing ? "vc-mascot dance" : "vc-mascot"} viewBox="0 0 80 80">
-            <g fill="var(--vc-accent)">{FIGURES[kind]}</g>
+            <path fill="var(--vc-accent)" d={FIGURES[kind]} />
             {/* Kopfhörer */}
             <path d="M14 46C12 20 26 9 40 9s28 11 26 37" fill="none" stroke="#fff" strokeWidth="4" strokeLinecap="round" />
             <rect x="7" y="40" width="12" height="20" rx="6" fill="#fff" />

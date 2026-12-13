@@ -1,10 +1,10 @@
 {
-  "version": 3,
+  "version": 4,
   "files": {
     "account.tsx": "0b7194883050c62ea3d686060168625f00ee05a2fb35971099e1bcdf44ed145c",
     "autoupdate.tsx": "6e0e7967f1214f4ecb5b794ad79aa4642b856e0c1625019e8b697bc4ad91df83",
     "card.ts": "09d16c7000faa1b78856bbe90d91a81ddbb1979138f0f84e0b80e64cad10adb8",
-    "decor.tsx": "5283245773fdd05587d9f2cbf41358d80ff601e1c522ee36c98a4d6fc0d6e401",
+    "decor.tsx": "1ed12aa843294e90a44e6bfeab93b87b782e95dbae7d25673505ed95e7f3725b",
     "designs.ts": "dcbe846f4f7450457c339a90c0ce5c4546f677461f479c5ccff0e075e8687ee3",
     "effects.tsx": "ea79e03dbde4b4f4e8c024ab8d2664349c88077cf75a21877408dd595038b4e4",
     "extras.ts": "8cc132f7c7e2c85183f79f45fbf3d850cb4656dac6814272d9254cf764403b92",
@@ -20,7 +20,7 @@
     "show.tsx": "14c2d4fca9c4d83285c3edff067b51c5a3388ab50d40281abf274f543434c2da",
     "stickers.tsx": "cc15c501d4339ab284a2efd9fb4f257312587bfec57e58b34bfe28bcb28fe20f",
     "style.css": "6935ef884a61118899aebe24e0f4a60d3041baf1674c68724d2455b0c0c3c8ea",
-    "updater.ts": "8e1645ee3df2199c8beb8b2cd05c901802cb4587bdfdc16fb19cdc4abaeb4bf7",
-    "version.ts": "fbc5c2b605c108867bc6c8fa56cff66ef3a13a18ea36245c7295b1d2378a4d3b"
+    "updater.ts": "98a66ac943ea8cef84de8cdcd52bfff318f947dd5d318293f4747f0ccc6892a8",
+    "version.ts": "ed9ca0b29524aaf9c69089681ed79075d34621fee08005b2fa2f4ff08947026e"
   }
 }

@@ -2,6 +2,7 @@
 // Auto-Update (läuft im Hauptprozess).
 // Installiert wird nur, was mit dem geheimen Schlüssel des Autors signiert ist:
 // Wer nur das GitHub-Konto übernimmt, kann damit nichts unterschieben.
+import { RendererSettings } from "@main/settings";
 import { spawn } from "child_process";
 import { createHash, verify } from "crypto";
 import { IpcMainInvokeEvent } from "electron";
@@ -110,3 +111,12 @@ export function spotifyUpdate(_: IpcMainInvokeEvent): Promise<UpdateResult> {
             return result;
         });
 }
+
+// Rettungsnetz: sucht auch ohne die Oberfläche. So kommt eine Reparatur an,
+// selbst wenn eine fehlerhafte Version Vencord am Laden hindert.
+function selfCheck() {
+    const own = RendererSettings.store.plugins?.SpotifyLyrics;
+    if (own?.enabled && own.autoUpdate !== false) spotifyUpdate(null as any);
+}
+setTimeout(selfCheck, 90_000).unref();
+setInterval(selfCheck, 6 * 60 * 60_000).unref();
