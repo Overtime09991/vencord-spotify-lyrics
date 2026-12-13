@@ -13,6 +13,7 @@ import { loadFrame, useFrame } from "./frame";
 import { fxClass, loadDesignCss, unloadDesignCss } from "./designs";
 import { Builder, Gallery } from "./gallery";
 import { dragMini, wasDragged } from "./mini";
+import { startUpdates, stopUpdates, UpdateRow } from "./autoupdate";
 import { loadImages, OwnBackground, useHasImage } from "./images";
 import { I } from "./icons";
 import { applyTint, Cinema, Vinyl } from "./show";
@@ -54,6 +55,7 @@ const settings = definePluginSettings({
     miniY: { type: OptionType.NUMBER, description: "Mini-Player: Abstand von oben", default: 90 },
     miniWidth: { type: OptionType.NUMBER, description: "Mini-Player: Breite, wenn frei", default: 300 },
     miniScale: { type: OptionType.NUMBER, description: "Mini-Player: Größe in Prozent", default: 100 },
+    autoUpdate: { type: OptionType.BOOLEAN, description: "Signierte Updates automatisch installieren", default: true },
     pillStyle: { type: OptionType.STRING, description: "Leiste: klein oder gross", default: "klein" },
     pillSize: { type: OptionType.NUMBER, description: "Schriftgröße in der Leiste", default: 15 },
     karaoke: { type: OptionType.BOOLEAN, description: "Aktuelle Zeile füllt sich beim Singen", default: true },
@@ -380,7 +382,7 @@ function Account() {
     );
 }
 
-type Flag = "miniFree" | "tint" | "vinyl" | "spin" | "miniLine" | "showTabs" | "showTools" | "showVolume" | "history" | "songToast" | "hotkeys" | "eco" | "karaoke" | "coverAccent";
+type Flag = "autoUpdate" | "miniFree" | "tint" | "vinyl" | "spin" | "miniLine" | "showTabs" | "showTools" | "showVolume" | "history" | "songToast" | "hotkeys" | "eco" | "karaoke" | "coverAccent";
 type Range = "miniWidth" | "miniScale" | "fontSize" | "offset" | "radius" | "blur" | "brightness" | "pillSize";
 type Choice = "coverShape" | "design" | "align" | "pillPosition" | "pillStyle" | "windowBg" | "windowSize";
 
@@ -487,6 +489,12 @@ function SettingsPage(look: Look) {
 
                 {page === "Baukasten" && <Builder config={config} accent={look.accent} apply={values => Object.assign(settings.store, values)} />}
                 {page === "Galerie" && <Gallery config={config} accent={look.accent} apply={values => Object.assign(settings.store, values)} />}
+
+                {page === "Verhalten" && <section>
+                    <h3>Updates</h3>
+                    {toggle("autoUpdate", "Automatisch aktualisieren", "Lädt neue Versionen von GitHub, nur mit gültiger Unterschrift des Autors")}
+                    <UpdateRow />
+                </section>}
 
                 {page === "Lyrics" && <section>
                     <h3>Lyrics</h3>
@@ -865,6 +873,7 @@ export default definePlugin({
         loadFrame();
         loadDesignCss();
         loadImages();
+        startUpdates(() => settings.store.autoUpdate);
         container = document.createElement("div");
         dock();
         dockTimer = setInterval(dock, 1000);
@@ -875,6 +884,7 @@ export default definePlugin({
     stop() {
         applyTint(null);
         unloadDesignCss();
+        stopUpdates();
         clearInterval(dockTimer);
         root?.unmount();
         container?.remove();

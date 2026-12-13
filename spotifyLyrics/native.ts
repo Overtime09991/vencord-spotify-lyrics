@@ -31,3 +31,4 @@ export async function fetchLyrics(_: IpcMainInvokeEvent, track: string, artist: 
 }
 
 export { spotifyCall, spotifyLiked, spotifyLogin } from "./liked";
+export { spotifyUpdate } from "./updater";

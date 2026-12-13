@@ -52,10 +52,22 @@ Dafür braucht jeder eine **eigene** kostenlose Spotify-App. Spotify verlangt da
 
 Das Client Secret wird nicht gebraucht. Trag es nirgends ein.
 
+## Automatische Updates
+
+Das Plugin sucht eine Minute nach dem Start und dann alle sechs Stunden nach einer neuen Version, installiert sie und sagt Bescheid. Sie läuft nach dem nächsten Neustart von Discord.
+
+- Installiert wird nur, was mit dem **geheimen Schlüssel des Autors signiert** ist. Der liegt nicht auf GitHub.
+- Nie zurück auf eine ältere Version, und es werden nur die Quelldateien dieses Plugins ersetzt.
+- Lässt sich die neue Version nicht bauen, kommt die alte zurück.
+- Abschalten: im Plugin-Fenster unter **Einstellungen > Verhalten > Updates**.
+
+Wichtig: Mit eingeschalteten Updates vertraust du dem Autor, dass auf deinem PC neuer Code läuft. Wer das nicht will, schaltet sie ab.
+
 ## Deine Daten
 
 - Für die Lyrics gehen Titel, Künstler, Album und Länge an [lrclib.net](https://lrclib.net).
 - Die Spotify-Anmeldung, Verlauf, Statistik, Designs und Bilder bleiben auf deinem PC. Die Anmeldung liegt dort unverschlüsselt in Discords Speicher.
+- Für Updates lädt das Plugin Dateien von GitHub.
 - Es gibt keinen eigenen Server und keine Auswertung.
 
 ## Gut zu wissen
