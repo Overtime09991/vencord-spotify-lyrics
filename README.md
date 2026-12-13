@@ -17,6 +17,7 @@
 - **Designs:** Baukasten, Galerie mit Nummern zum Teilen, eigene Hintergrundbilder
 - **Show:** Plattenspieler und Discord in den Farben des Albumcovers
 - **Partikel** (Schnee, Sterne, Funken und mehr) und **Song-Karte** als Bild zum Einfügen in den Chat
+- **Deko:** Rahmen, Jahreszeiten, Maskottchen, Cover-Rahmen, Sticker, eigene Balken und Knöpfe, Effekte über ganz Discord
 - Sparmodus ohne Animationen
 
 ## Installation (Windows)

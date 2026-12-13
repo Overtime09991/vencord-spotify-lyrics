@@ -34,6 +34,11 @@ function useImages() {
     return images;
 }
 
+export const useOwnImage = () => {
+    const { list, active } = useImages();
+    return list[active] ?? null;
+};
+
 export const useHasImage = () => {
     const { list, active } = useImages();
     return !!list[active];

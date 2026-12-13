@@ -1,7 +1,7 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
 import { useMemo } from "@webpack/common";
 
-export const PARTICLES = [["aus", "Aus"], ["schnee", "Schnee"], ["sterne", "Sterne"], ["funken", "Funken"], ["blasen", "Blasen"], ["regen", "Regen"], ["noten", "Noten"]] as const;
+export const PARTICLES = [["aus", "Aus"], ["schnee", "Schnee"], ["sterne", "Sterne"], ["funken", "Funken"], ["blasen", "Blasen"], ["regen", "Regen"], ["noten", "Noten"], ["blueten", "Blüten"], ["herzen", "Herzen"]] as const;
 
 // feste "Zufallszahlen" je Teilchen, damit beim Neuzeichnen nichts springt
 const spread = (i: number, salt: number) => (i * salt * 0.618034) % 1;
@@ -19,7 +19,7 @@ export function Particles({ kind, count }: { kind: string; count: number; }) {
 
     return (
         <div className={`vc-particles ${kind}`}>
-            {dots.map((style, i) => <span key={i} style={style as any}>{kind === "noten" ? (i % 2 ? "♪" : "♫") : null}</span>)}
+            {dots.map((style, i) => <span key={i} style={style as any}>{kind === "noten" ? (i % 2 ? "♪" : "♫") : kind === "herzen" ? "♥" : null}</span>)}
         </div>
     );
 }

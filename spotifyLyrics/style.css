@@ -2724,3 +2724,289 @@ label.vc-row {
 @keyframes vc-twinkle {
     50% { opacity: 0.08; transform: scale(0.5); }
 }
+
+/* Rahmen */
+.vc-frame {
+    position: absolute;
+    inset: 0;
+    z-index: 6;
+    border-radius: inherit;
+    pointer-events: none;
+}
+
+.vc-frame.lauf,
+.vc-frame.regenbogen {
+    padding: 3px;
+    background: conic-gradient(from var(--vc-turn), transparent, var(--vc-accent), transparent 40%, transparent 50%, var(--vc-accent), transparent 90%);
+    mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+    animation: vc-turn 4s linear infinite;
+}
+
+.vc-frame.regenbogen {
+    background: conic-gradient(from var(--vc-turn), #ff5c5c, #ffd166, #4ff0c0, #38bdf8, #c054f0, #ff5c5c);
+}
+
+@property --vc-turn {
+    syntax: "<angle>";
+    inherits: false;
+    initial-value: 0deg;
+}
+
+@keyframes vc-turn {
+    to { --vc-turn: 360deg; }
+}
+
+.vc-frame.neon {
+    border: 2px solid #fff;
+    box-shadow: 0 0 8px var(--vc-accent), 0 0 22px var(--vc-accent), inset 0 0 8px var(--vc-accent), inset 0 0 22px var(--vc-accent);
+    animation: vc-flicker 5s linear infinite;
+}
+
+@keyframes vc-flicker {
+    0%, 92%, 96%, 100% { opacity: 1; }
+    94% { opacity: 0.45; }
+}
+
+.vc-frame.lichter::before,
+.vc-frame.girlande::before {
+    position: absolute;
+    top: 0;
+    right: 0;
+    left: 0;
+    height: 2px;
+    background: rgb(255 255 255 / 25%);
+    content: "";
+}
+
+.vc-frame.lichter span {
+    position: absolute;
+    top: 2px;
+    width: 9px;
+    height: 13px;
+    border-radius: 50% 50% 50% 50% / 35% 35% 65% 65%;
+    background: hsl(calc(var(--i) * 67) 90% 62%);
+    box-shadow: 0 0 10px 2px hsl(calc(var(--i) * 67) 90% 62%);
+    translate: -50% calc(var(--i) * 0px);
+    animation: vc-blink 1.8s ease-in-out infinite;
+    animation-delay: calc(var(--i) * -0.37s);
+}
+
+.vc-frame.girlande span {
+    position: absolute;
+    top: 2px;
+    width: 16px;
+    height: 20px;
+    background: color-mix(in srgb, var(--vc-accent), hsl(calc(var(--i) * 90) 80% 60%));
+    clip-path: polygon(0 0, 100% 0, 50% 100%);
+    translate: -50%;
+}
+
+@keyframes vc-blink {
+    50% { opacity: 0.3; }
+}
+
+.vc-particles.blueten span {
+    width: calc(var(--s) * 11px);
+    height: calc(var(--s) * 11px);
+    border-radius: 80% 0 80% 0;
+    background: #ffb3c8;
+}
+
+.vc-particles.herzen span {
+    width: auto;
+    height: auto;
+    background: none;
+    color: #ff5c8a;
+    font-size: calc(var(--s) * 18px);
+    animation-name: vc-rise;
+}
+
+/* Maskottchen */
+.vc-mascot {
+    position: absolute;
+    z-index: 5;
+    right: 18px;
+    bottom: 76px;
+    width: 76px;
+    height: 76px;
+    pointer-events: none;
+    transform-origin: 50% 100%;
+}
+
+.vc-mascot.dance {
+    animation: vc-dance 0.9s ease-in-out infinite;
+}
+
+@keyframes vc-dance {
+    25% { transform: rotate(-7deg) translateY(-6px); }
+    50% { transform: scale(1.04, 0.94); }
+    75% { transform: rotate(7deg) translateY(-6px); }
+}
+
+/* Sticker */
+.vc-sticker {
+    position: absolute;
+    z-index: 5;
+    cursor: grab;
+    filter: drop-shadow(0 4px 10px rgb(0 0 0 / 50%));
+    user-select: none;
+}
+
+.vc-lyrics-window.focus .vc-sticker {
+    display: none;
+}
+
+/* Cover-Rahmen */
+.vc-cover-frame {
+    position: relative;
+    width: min(100%, 300px);
+    margin: 0 auto;
+}
+
+.vc-cover-frame img {
+    display: block;
+    width: 100%;
+    aspect-ratio: 1;
+}
+
+.vc-cover-frame.gold {
+    box-sizing: border-box;
+    padding: 14px;
+    background: linear-gradient(135deg, #f7e08a, #a8761d 30%, #fff1b0 50%, #9a6a16 72%, #f0d172);
+    box-shadow: 0 18px 40px rgb(0 0 0 / 60%), inset 0 0 0 3px #7a5310;
+}
+
+.vc-cover-frame.gold img {
+    box-shadow: 0 0 0 4px #5c3d08;
+}
+
+.vc-cover-frame.polaroid {
+    box-sizing: border-box;
+    padding: 12px 12px 58px;
+    background: #f4f1ea;
+    box-shadow: 0 18px 40px rgb(0 0 0 / 55%);
+    rotate: -3deg;
+}
+
+.vc-cover-frame.kassette {
+    box-sizing: border-box;
+    padding: 14px 14px 70px;
+    border-radius: 14px;
+    background: linear-gradient(#34343c, #1a1a1f);
+    box-shadow: 0 18px 40px rgb(0 0 0 / 60%);
+}
+
+.vc-cover-frame.kassette::after {
+    position: absolute;
+    bottom: 14px;
+    left: 18%;
+    width: 64%;
+    height: 44px;
+    border-radius: 22px;
+    background:
+        radial-gradient(circle at 22px 50%, #111 0 7px, #eee 8px 14px, transparent 15px),
+        radial-gradient(circle at calc(100% - 22px) 50%, #111 0 7px, #eee 8px 14px, transparent 15px),
+        #6b4a2f;
+    content: "";
+}
+
+.vc-cover-frame.cd {
+    aspect-ratio: 1;
+}
+
+.vc-lyrics-window .vc-cover-frame.cd img {
+    border-radius: 50%;
+    mask: radial-gradient(circle, transparent 0 9%, #000 9.5%);
+    animation: vc-lyrics-spin 6s linear infinite paused;
+}
+
+.vc-lyrics-window .vc-cover-frame.cd.playing img {
+    animation-play-state: running;
+}
+
+.vc-cover-frame.cd::after {
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    background: conic-gradient(transparent, rgb(255 255 255 / 28%), transparent 20%, transparent 50%, rgb(120 220 255 / 25%), transparent 70%);
+    mask: radial-gradient(circle, transparent 0 9%, #000 9.5%);
+    content: "";
+}
+
+/* Fortschrittsbalken */
+.vc-lyrics-window.bar-welle .vc-lyrics-bar {
+    height: 10px;
+    background: rgb(255 255 255 / 12%);
+}
+
+.vc-lyrics-window.bar-welle .vc-lyrics-bar div {
+    background: radial-gradient(circle at 8px 12px, transparent 7px, var(--vc-accent) 8px) 0 0 / 16px 10px repeat-x;
+}
+
+.vc-lyrics-window.bar-regenbogen .vc-lyrics-bar div {
+    background: linear-gradient(90deg, #ff5c5c, #ffd166, #4ff0c0, #38bdf8, #c054f0);
+}
+
+.vc-lyrics-window.bar-note .vc-lyrics-bar div {
+    position: relative;
+}
+
+.vc-lyrics-window.bar-note .vc-lyrics-bar div::after {
+    position: absolute;
+    right: -7px;
+    bottom: -3px;
+    color: #fff;
+    content: "♫";
+    font-size: 20px;
+    line-height: 1;
+    text-shadow: 0 0 8px var(--vc-accent);
+}
+
+.vc-lyrics-window.bar-leucht .vc-lyrics-bar div {
+    box-shadow: 0 0 8px var(--vc-accent), 0 0 16px var(--vc-accent);
+}
+
+/* Knöpfe unten */
+.vc-lyrics-window.btn-rund footer .vc-lyrics-controls button {
+    border-radius: 50%;
+    background: rgb(255 255 255 / 10%);
+}
+
+.vc-lyrics-window.btn-eckig footer .vc-lyrics-controls button {
+    border-radius: 3px;
+    background: var(--vc-accent);
+    color: #000;
+}
+
+.vc-lyrics-window.btn-leucht footer .vc-lyrics-controls button {
+    border-radius: 50%;
+    box-shadow: 0 0 10px var(--vc-accent), inset 0 0 8px var(--vc-accent);
+}
+
+.vc-lyrics-window.btn-glas footer .vc-lyrics-controls button {
+    border: 1px solid rgb(255 255 255 / 25%);
+    border-radius: 10px;
+    background: linear-gradient(rgb(255 255 255 / 20%), rgb(255 255 255 / 4%));
+}
+
+/* Deko über ganz Discord */
+.vc-discord-decor {
+    position: fixed;
+    z-index: 2000;
+    inset: 0;
+    overflow: hidden;
+    pointer-events: none;
+}
+
+.vc-discord-image {
+    position: absolute;
+    inset: 0;
+    background-position: center;
+    background-size: cover;
+}
+
+.vc-lyrics-eco .vc-frame,
+.vc-lyrics-eco .vc-mascot,
+.vc-lyrics-eco .vc-discord-decor * {
+    animation: none !important;
+}

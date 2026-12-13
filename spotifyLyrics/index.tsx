@@ -15,8 +15,10 @@ import { Builder, Gallery } from "./gallery";
 import { dragMini, wasDragged } from "./mini";
 import { copyCard } from "./card";
 import { PARTICLES, Particles } from "./effects";
+import { BARS, BUTTONS, COVER_FRAMES, DiscordDecor, Frame, FRAMES, Mascot, MASCOTS, seasonLook, SEASONS } from "./decor";
+import { loadStickers, StickerPicker, Stickers } from "./stickers";
 import { startUpdates, stopUpdates, UpdateRow } from "./autoupdate";
-import { loadImages, OwnBackground, useHasImage } from "./images";
+import { loadImages, OwnBackground, useHasImage, useOwnImage } from "./images";
 import { I } from "./icons";
 import { applyTint, Cinema, Vinyl } from "./show";
 import { ArtistLinks, Devices, disconnect, Library, LikeButton } from "./library";
@@ -60,6 +62,16 @@ const settings = definePluginSettings({
     autoUpdate: { type: OptionType.BOOLEAN, description: "Signierte Updates automatisch installieren", default: true },
     particles: { type: OptionType.STRING, description: "Partikel im Fenster", default: "aus" },
     particleCount: { type: OptionType.NUMBER, description: "Menge der Partikel", default: 40 },
+    frame: { type: OptionType.STRING, description: "Rahmen ums Fenster", default: "aus" },
+    season: { type: OptionType.STRING, description: "Jahreszeit", default: "aus" },
+    mascot: { type: OptionType.STRING, description: "Maskottchen", default: "aus" },
+    coverFrame: { type: OptionType.STRING, description: "Cover-Rahmen", default: "aus" },
+    bar: { type: OptionType.STRING, description: "Fortschrittsbalken", default: "normal" },
+    buttons: { type: OptionType.STRING, description: "Knöpfe", default: "normal" },
+    dcParticles: { type: OptionType.STRING, description: "Partikel über Discord", default: "aus" },
+    dcFrame: { type: OptionType.STRING, description: "Rahmen um Discord", default: "aus" },
+    dcImage: { type: OptionType.BOOLEAN, description: "Eigenes Bild zart über ganz Discord", default: false },
+    dcOpacity: { type: OptionType.NUMBER, description: "Deckkraft des Bildes über Discord", default: 10 },
     pillStyle: { type: OptionType.STRING, description: "Leiste: klein oder gross", default: "klein" },
     pillSize: { type: OptionType.NUMBER, description: "Schriftgröße in der Leiste", default: 15 },
     karaoke: { type: OptionType.BOOLEAN, description: "Aktuelle Zeile füllt sich beim Singen", default: true },
@@ -68,7 +80,7 @@ const settings = definePluginSettings({
 
 const DESIGNS = [["glas", "Glas"], ["neon", "Neon"], ["schlicht", "Schlicht"], ["aurora", "Aurora"], ["retro", "Retro"]] as const;
 const PAGES = [
-    ["Aussehen", "palette"], ["Baukasten", "plus"], ["Galerie", "dice"], ["Lyrics", "music"], ["Textfeld", "field"], ["Verhalten", "bolt"], ["Tasten", "keyboard"], ["Konto", "user"]
+    ["Aussehen", "palette"], ["Baukasten", "plus"], ["Galerie", "dice"], ["Deko", "star"], ["Lyrics", "music"], ["Textfeld", "field"], ["Verhalten", "bolt"], ["Tasten", "keyboard"], ["Konto", "user"]
 ] as const;
 const KEYS = [
     ["Strg + Alt + L", "Spotify-Fenster öffnen und schließen"],
@@ -313,7 +325,7 @@ function Preview({ cover, accent, title, artist }: Look) {
 // alles, was zum Aussehen gehört (Verlauf, Timing und Tastenkürzel nicht)
 const LOOK_KEYS = [
     "design", "coverAccent", "customColor", "radius", "blur", "brightness", "align", "fontSize",
-    "fxBg", "fxPattern", "fxFont", "fxLyric", "fxCorner", "fxCard", "particles", "particleCount", "coverShape", "miniFree", "miniWidth", "miniScale", "windowBg", "windowSize", "eco", "tint", "vinyl", "pillPosition", "pillStyle", "pillSize", "karaoke", "miniLine", "spin", "showTabs", "showTools", "showVolume"
+    "fxBg", "fxPattern", "fxFont", "fxLyric", "fxCorner", "fxCard", "particles", "particleCount", "frame", "season", "mascot", "coverFrame", "bar", "buttons", "dcParticles", "dcFrame", "dcImage", "dcOpacity", "coverShape", "miniFree", "miniWidth", "miniScale", "windowBg", "windowSize", "eco", "tint", "vinyl", "pillPosition", "pillStyle", "pillSize", "karaoke", "miniLine", "spin", "showTabs", "showTools", "showVolume"
 ] as const;
 
 function MyDesigns() {
@@ -386,9 +398,9 @@ function Account() {
     );
 }
 
-type Flag = "autoUpdate" | "miniFree" | "tint" | "vinyl" | "spin" | "miniLine" | "showTabs" | "showTools" | "showVolume" | "history" | "songToast" | "hotkeys" | "eco" | "karaoke" | "coverAccent";
-type Range = "particleCount" | "miniWidth" | "miniScale" | "fontSize" | "offset" | "radius" | "blur" | "brightness" | "pillSize";
-type Choice = "particles" | "coverShape" | "design" | "align" | "pillPosition" | "pillStyle" | "windowBg" | "windowSize";
+type Flag = "dcImage" | "autoUpdate" | "miniFree" | "tint" | "vinyl" | "spin" | "miniLine" | "showTabs" | "showTools" | "showVolume" | "history" | "songToast" | "hotkeys" | "eco" | "karaoke" | "coverAccent";
+type Range = "dcOpacity" | "particleCount" | "miniWidth" | "miniScale" | "fontSize" | "offset" | "radius" | "blur" | "brightness" | "pillSize";
+type Choice = "frame" | "season" | "mascot" | "coverFrame" | "bar" | "buttons" | "dcParticles" | "dcFrame" | "particles" | "coverShape" | "design" | "align" | "pillPosition" | "pillStyle" | "windowBg" | "windowSize";
 
 function SettingsPage(look: Look) {
     const config = settings.use();
@@ -502,6 +514,31 @@ function SettingsPage(look: Look) {
                     <UpdateRow />
                 </section>}
 
+                {page === "Deko" && <>
+                    <section>
+                        <h3>Jahreszeit</h3>
+                        {choices("season", "Alles passend", "Setzt Partikel, Rahmen und Farbe, solange sie an ist", SEASONS)}
+                    </section>
+                    <section>
+                        <h3>Fenster</h3>
+                        {choices("frame", "Rahmen", "Rund ums große Fenster", FRAMES)}
+                        {choices("particles", "Partikel", "Im Sparmodus aus", PARTICLES)}
+                        {config.particles !== "aus" && slider("particleCount", "Menge", "Wie viele Partikel", 10, 90, 5)}
+                        {choices("mascot", "Maskottchen", "Sitzt unten im Fenster und wippt zur Musik", MASCOTS)}
+                        {choices("coverFrame", "Cover-Rahmen", "Unter „Läuft gerade“, ersetzt den Plattenspieler", COVER_FRAMES)}
+                        {choices("bar", "Fortschrittsbalken", "Unten im Fenster", BARS)}
+                        {choices("buttons", "Knöpfe", "Play, Zurück und Weiter", BUTTONS)}
+                    </section>
+                    <section>
+                        <h3>Ganz Discord</h3>
+                        {choices("dcParticles", "Partikel", "Fliegen über alles, Klicks gehen durch", PARTICLES)}
+                        {choices("dcFrame", "Rahmen", "Rund um das Discord-Fenster", FRAMES)}
+                        {toggle("dcImage", "Eigenes Bild drüber", "Nimmt das Bild aus dem Baukasten, ganz zart")}
+                        {config.dcImage && slider("dcOpacity", "Deckkraft", "Höher ist deutlicher, aber schwerer zu lesen", 3, 30, 1, " %")}
+                    </section>
+                    <StickerPicker />
+                </>}
+
                 {page === "Lyrics" && <section>
                     <h3>Lyrics</h3>
                     {toggle("karaoke", "Karaoke-Füllung", "Die aktuelle Zeile färbt sich beim Singen")}
@@ -563,6 +600,8 @@ function Player() {
     const [focus, setFocus] = useState(false);
     const frame = useFrame();
     const hasImage = useHasImage();
+    const ownImage = useOwnImage();
+    const season = seasonLook(config.season);
     const [cinema, setCinema] = useState(false);
     const [lyrics, setLyrics] = useState<Lyrics>({ lines: [], plain: null, status: "Lade Lyrics …" });
     const [dragVolume, setDragVolume] = useState<number | null>(null);
@@ -738,13 +777,25 @@ function Player() {
                 />
             )}
 
+            <DiscordDecor
+                particles={config.eco ? "aus" : config.dcParticles}
+                count={config.particleCount}
+                frame={config.dcFrame}
+                image={config.dcImage ? ownImage : null}
+                opacity={config.dcOpacity}
+                accent={season?.accent ?? accent}
+            />
+
             {open && ReactDOM.createPortal(
                 <div className="vc-lyrics-backdrop" onMouseDown={e => e.target === e.currentTarget && setOpen(false)}>
-                    <div className={`vc-lyrics-window design-${config.design} bg-${config.windowBg} size-${config.windowSize} shape-${config.coverShape} ${fxClass(config)}${hasImage ? " has-image" : ""}${focus ? " focus" : ""}`} style={{ ...lookVars(config, accent), ...(!focus && frame.style) }}>
+                    <div className={`vc-lyrics-window design-${config.design} bg-${config.windowBg} size-${config.windowSize} shape-${config.coverShape} bar-${config.bar} btn-${config.buttons} ${fxClass(config)}${hasImage ? " has-image" : ""}${focus ? " focus" : ""}`} style={{ ...lookVars(config, season?.accent ?? accent), ...(!focus && frame.style) }}>
                         <div className="vc-lyrics-bg" style={{ backgroundImage: `url(${cover})` }} />
 
                         <OwnBackground />
-                        {!config.eco && <Particles kind={config.particles} count={config.particleCount} />}
+                        {!config.eco && <Particles kind={season?.particles ?? config.particles} count={config.particleCount} />}
+                        <Frame kind={season?.frame ?? config.frame} />
+                        <Stickers />
+                        <Mascot kind={config.mascot} playing={playing} />
 
                         {!focus && frame.handles}
                         <div className="vc-corner">
@@ -758,9 +809,11 @@ function Player() {
                         <Library current={track.id} settingsPage={<SettingsPage cover={cover} accent={accent} title={track.name} artist={artists} />}>
                             <div className="vc-now">
                                 <div className="vc-now-cover">
-                                    {config.vinyl
-                                        ? <Vinyl cover={cover} playing={playing} progress={Math.min(1, position / track.duration)} />
-                                        : <img src={cover} />}
+                                    {config.coverFrame !== "aus"
+                                        ? <div className={`vc-cover-frame ${config.coverFrame}${playing ? " playing" : ""}`}><img src={cover} /></div>
+                                        : config.vinyl
+                                            ? <Vinyl cover={cover} playing={playing} progress={Math.min(1, position / track.duration)} />
+                                            : <img src={cover} />}
                                     <h1>{track.name}</h1>
                                     <h2><ArtistLinks artists={track.artists} /></h2>
                                     {config.showTools && <div className="vc-lyrics-tools">
@@ -882,6 +935,7 @@ export default definePlugin({
         loadFrame();
         loadDesignCss();
         loadImages();
+        loadStickers();
         startUpdates(() => settings.store.autoUpdate);
         container = document.createElement("div");
         dock();
