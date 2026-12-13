@@ -17,6 +17,7 @@ import { copyCard } from "./card";
 import { PARTICLES, Particles } from "./effects";
 import { BARS, BUTTONS, COVER_FRAMES, DiscordDecor, Frame, FRAMES, Mascot, MASCOTS, seasonLook, SEASONS } from "./decor";
 import { loadStickers, StickerPicker, Stickers } from "./stickers";
+import { About, Welcome } from "./brand";
 import { startUpdates, stopUpdates, UpdateRow } from "./autoupdate";
 import { loadImages, OwnBackground, useHasImage, useOwnImage } from "./images";
 import { I } from "./icons";
@@ -95,6 +96,7 @@ const KEYS = [
 
 // fertige Kombinationen, ein Klick stellt alles passend ein
 const PRESETS = {
+    "Overtime": { design: "glas", coverAccent: false, customColor: "#9b5cff", fxBg: 4, fxPattern: 6, radius: 18, align: "left", fontSize: 14 },
     "Chill": { design: "aurora", coverAccent: true, radius: 22, blur: 50, brightness: 45, align: "center", fontSize: 15 },
     "Gaming": { design: "neon", coverAccent: false, customColor: "#8b5cf6", radius: 6, align: "left", fontSize: 13, miniLine: true },
     "Minimal": { design: "schlicht", coverAccent: true, radius: 8, align: "left", fontSize: 12, showTabs: false, showTools: false, showVolume: false }
@@ -508,6 +510,8 @@ function SettingsPage(look: Look) {
                 {page === "Baukasten" && <Builder config={config} accent={look.accent} apply={values => Object.assign(settings.store, values)} />}
                 {page === "Galerie" && <Gallery config={config} accent={look.accent} apply={values => Object.assign(settings.store, values)} />}
 
+                {page === "Konto" && <About />}
+
                 {page === "Verhalten" && <section>
                     <h3>Updates</h3>
                     {toggle("autoUpdate", "Automatisch aktualisieren", "Lädt neue Versionen von GitHub, nur mit gültiger Unterschrift des Autors")}
@@ -791,6 +795,7 @@ function Player() {
                     <div className={`vc-lyrics-window design-${config.design} bg-${config.windowBg} size-${config.windowSize} shape-${config.coverShape} bar-${config.bar} btn-${config.buttons} ${fxClass(config)}${hasImage ? " has-image" : ""}${focus ? " focus" : ""}`} style={{ ...lookVars(config, season?.accent ?? accent), ...(!focus && frame.style) }}>
                         <div className="vc-lyrics-bg" style={{ backgroundImage: `url(${cover})` }} />
 
+                        <Welcome choices={Object.keys(PRESETS)} choose={name => Object.assign(settings.store, { fxBg: 0, fxPattern: 0, fxFont: 0, fxLyric: 0, fxCorner: 0, fxCard: 0 }, PRESETS[name as keyof typeof PRESETS])} />
                         <OwnBackground />
                         {!config.eco && <Particles kind={season?.particles ?? config.particles} count={config.particleCount} />}
                         <Frame kind={season?.frame ?? config.frame} />
@@ -924,7 +929,7 @@ function dock() {
 
 export default definePlugin({
     name: "SpotifyLyrics",
-    description: "Spotify-Player unten links mit mitlaufenden Lyrics",
+    description: "Overtime Spotify: Player, Lyrics, Playlists und Designs in Discord",
     authors: [{ name: "Overtime", id: 0n }],
     // die Steuerknöpfe brauchen die Patches von SpotifyControls
     dependencies: ["SpotifyControls"],

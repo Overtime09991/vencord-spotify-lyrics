@@ -8,6 +8,7 @@ import { findByPropsLazy } from "@webpack";
 import { showToast, useEffect, useMemo, useRef, useState, UserStore } from "@webpack/common";
 
 import { Heart, isHearted, Login, LOGIN, own, queued, SCOPES, setHeart, signIn, toast, why } from "./account";
+import { Brand } from "./brand";
 import { getHistory, getStats, Played, Stats } from "./extras";
 import { I, IconName } from "./icons";
 
@@ -911,6 +912,7 @@ export function Library({ current, children, settingsPage }: { current?: string;
     return (
         <>
             <aside>
+                <Brand />
                 {([["home", "home", "Start"], ["now", "music", "Läuft gerade"], ["liked", "heart", "Lieblingssongs"], ["search", "search", "Suche"], ["artists", "star", "Künstler"], ["queue", "queue", "Warteschlange"]] as const).map(([kind, icon, label]) => (
                     <button key={kind} className={view.kind === kind ? "vc-nav on" : "vc-nav"} onClick={() => open({ kind })}>
                         <I n={icon} />{label}

@@ -7,15 +7,19 @@ import { VERSION } from "./version";
 
 const Native = VencordNative.pluginHelpers.SpotifyLyrics as PluginNative<typeof import("./native")>;
 
+let announced = 0;
 let first: ReturnType<typeof setTimeout>;
 let again: ReturnType<typeof setInterval>;
 
 async function check() {
     const result = await Native.spotifyUpdate?.();
-    if (result?.state === "installed") showNotification({
+    // bis zum Neustart meldet der Hauptprozess "installiert": nur einmal Bescheid sagen,
+    // und gar nicht, wenn diese Oberfläche schon der neue Stand ist
+    if (result?.state === "installed" && result.version > VERSION && announced !== result.version) showNotification({
         title: "SpotifyLyrics aktualisiert",
         body: `Version ${result.version} ist installiert. Sie läuft nach dem nächsten Neustart von Discord.`
     });
+    if (result?.state === "installed") announced = result.version;
     return result;
 }
 

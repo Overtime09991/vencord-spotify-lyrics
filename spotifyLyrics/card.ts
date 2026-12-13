@@ -85,6 +85,11 @@ export async function drawCard({ cover, title, artist, line, accent, progress }:
     ctx.fillStyle = accent;
     ctx.fillRect(x, 366, width * Math.max(0, Math.min(1, progress)), 8);
 
+    ctx.fillStyle = "rgba(255,255,255,0.5)";
+    font(20, 600);
+    ctx.textAlign = "right";
+    ctx.fillText("Overtime Spotify", W - 40, 388);
+
     return canvas;
 }
 

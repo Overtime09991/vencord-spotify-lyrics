@@ -1,11 +1,13 @@
 @echo off
 setlocal
-title SpotifyLyrics Installer
+title Overtime Spotify - Installation
 set "COREPACK_ENABLE_DOWNLOAD_PROMPT=0"
 set "ZIEL=%USERPROFILE%\Vencord"
 
-echo SpotifyLyrics fuer Vencord
-echo Hinweis: Vencord verstoesst gegen die Nutzungsbedingungen von Discord.
+echo.
+echo   Overtime Spotify fuer Vencord
+echo   Hinweis: Vencord verstoesst gegen die Nutzungsbedingungen von Discord.
+echo   Benutzung auf eigenes Risiko.
 echo.
 
 if not exist "%~dp0spotifyLyrics\index.tsx" (
@@ -13,14 +15,27 @@ if not exist "%~dp0spotifyLyrics\index.tsx" (
     goto ende
 )
 
-where git >nul 2>&1 || (
-    echo Git fehlt. Installieren von https://git-scm.com und dann neu starten.
+set "FEHLT="
+where git >nul 2>&1 || set "FEHLT=1"
+where node >nul 2>&1 || set "FEHLT=1"
+if not defined FEHLT goto programme_da
+
+where winget >nul 2>&1 || (
+    echo Bitte Git ^(git-scm.com^) und Node.js LTS ^(nodejs.org^) installieren und das hier neu starten.
     goto ende
 )
-where node >nul 2>&1 || (
-    echo Node.js fehlt. Version 24 von https://nodejs.org installieren und dann neu starten.
-    goto ende
-)
+echo Git und/oder Node.js fehlen. Sie werden mit winget von Microsoft installiert.
+echo Windows fragt dabei eventuell nach Erlaubnis.
+choice /c JN /m "Jetzt installieren"
+if errorlevel 2 goto ende
+where git >nul 2>&1 || winget install --id Git.Git -e --source winget
+where node >nul 2>&1 || winget install --id OpenJS.NodeJS.LTS -e --source winget
+rem das offene Fenster kennt die neuen Programme noch nicht
+set "PATH=%PATH%;%ProgramFiles%\Git\cmd;%ProgramFiles%\nodejs"
+where git >nul 2>&1 || goto neustart
+where node >nul 2>&1 || goto neustart
+
+:programme_da
 where corepack >nul 2>&1 || call npm install -g corepack
 
 if not exist "%ZIEL%\package.json" (
@@ -44,6 +59,11 @@ call corepack pnpm inject || goto fehler
 
 echo.
 echo Fertig! Discord starten, dann: Einstellungen - Vencord - Plugins - SpotifyLyrics einschalten.
+goto ende
+
+:neustart
+echo.
+echo Installiert. Bitte dieses Fenster schliessen und Installieren.cmd noch einmal starten.
 goto ende
 
 :fehler

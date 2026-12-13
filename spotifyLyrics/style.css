@@ -3010,3 +3010,76 @@ label.vc-row {
 .vc-lyrics-eco .vc-discord-decor * {
     animation: none !important;
 }
+
+/* Overtime-Marke */
+.vc-brand {
+    display: flex;
+    flex-shrink: 0;
+    align-items: center;
+    gap: 10px;
+    padding: 4px 8px 12px;
+}
+
+.vc-brand b {
+    display: block;
+    font-size: 16px;
+    font-weight: 900;
+    line-height: 1.1;
+}
+
+.vc-brand span {
+    display: block;
+    color: #9b5cff;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+}
+
+.vc-welcome {
+    position: absolute;
+    inset: 0;
+    z-index: 20;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: inherit;
+    background: rgb(8 6 16 / 92%);
+    text-align: center;
+}
+
+.vc-welcome > div {
+    max-width: 520px;
+    padding: 24px;
+}
+
+.vc-welcome h1 {
+    margin: 14px 0 6px;
+    font-size: 26px;
+    font-weight: 900;
+}
+
+.vc-welcome p {
+    margin: 10px 0;
+    opacity: 0.75;
+}
+
+.vc-welcome-looks {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 8px;
+    margin: 16px 0;
+}
+
+.vc-lyrics-window .vc-welcome-looks button {
+    padding: 12px 20px;
+    border: 1px solid rgb(255 255 255 / 20%);
+    border-radius: 12px;
+    font-weight: 700;
+}
+
+.vc-lyrics-window .vc-welcome-looks button.on {
+    border-color: #9b5cff;
+    background: #9b5cff;
+}
