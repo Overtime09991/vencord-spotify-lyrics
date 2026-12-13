@@ -2648,3 +2648,79 @@ label.vc-row {
     clip-path: polygon(25% 4%, 75% 4%, 100% 50%, 75% 96%, 25% 96%, 0 50%);
 }
 
+
+/* Partikel */
+.vc-particles {
+    position: absolute;
+    inset: 0;
+    z-index: 4;
+    overflow: hidden;
+    border-radius: inherit;
+    pointer-events: none;
+}
+
+.vc-particles span {
+    position: absolute;
+    width: calc(var(--s) * 7px);
+    height: calc(var(--s) * 7px);
+    border-radius: 50%;
+    background: #fff;
+    opacity: 0.55;
+    animation: vc-fall var(--t) linear infinite;
+}
+
+.vc-particles.sterne span {
+    width: calc(var(--s) * 3px);
+    height: calc(var(--s) * 3px);
+    box-shadow: 0 0 6px #fff;
+    animation-name: vc-twinkle;
+    animation-duration: calc(var(--t) / 3);
+}
+
+.vc-particles.funken span {
+    width: calc(var(--s) * 4px);
+    height: calc(var(--s) * 4px);
+    background: var(--vc-accent);
+    box-shadow: 0 0 8px var(--vc-accent);
+    animation-name: vc-rise;
+}
+
+.vc-particles.blasen span {
+    width: calc(var(--s) * 18px);
+    height: calc(var(--s) * 18px);
+    border: 1px solid color-mix(in srgb, var(--vc-accent) 70%, #fff);
+    background: transparent;
+    animation-name: vc-rise;
+}
+
+.vc-particles.regen span {
+    width: 1px;
+    height: calc(var(--s) * 22px);
+    border-radius: 0;
+    opacity: 0.35;
+    animation-duration: calc(var(--t) / 9);
+}
+
+.vc-particles.noten span {
+    width: auto;
+    height: auto;
+    background: none;
+    color: var(--vc-accent);
+    font-size: calc(var(--s) * 20px);
+    animation-name: vc-rise;
+}
+
+/* die Teilchen starten irgendwo und laufen über die ganze Höhe */
+@keyframes vc-fall {
+    from { transform: translate(0, -100vh); }
+    to { transform: translate(40px, 100vh); }
+}
+
+@keyframes vc-rise {
+    from { transform: translate(0, 100vh); }
+    to { transform: translate(-30px, -100vh); }
+}
+
+@keyframes vc-twinkle {
+    50% { opacity: 0.08; transform: scale(0.5); }
+}

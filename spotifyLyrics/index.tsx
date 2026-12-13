@@ -13,6 +13,8 @@ import { loadFrame, useFrame } from "./frame";
 import { fxClass, loadDesignCss, unloadDesignCss } from "./designs";
 import { Builder, Gallery } from "./gallery";
 import { dragMini, wasDragged } from "./mini";
+import { copyCard } from "./card";
+import { PARTICLES, Particles } from "./effects";
 import { startUpdates, stopUpdates, UpdateRow } from "./autoupdate";
 import { loadImages, OwnBackground, useHasImage } from "./images";
 import { I } from "./icons";
@@ -56,6 +58,8 @@ const settings = definePluginSettings({
     miniWidth: { type: OptionType.NUMBER, description: "Mini-Player: Breite, wenn frei", default: 300 },
     miniScale: { type: OptionType.NUMBER, description: "Mini-Player: Größe in Prozent", default: 100 },
     autoUpdate: { type: OptionType.BOOLEAN, description: "Signierte Updates automatisch installieren", default: true },
+    particles: { type: OptionType.STRING, description: "Partikel im Fenster", default: "aus" },
+    particleCount: { type: OptionType.NUMBER, description: "Menge der Partikel", default: 40 },
     pillStyle: { type: OptionType.STRING, description: "Leiste: klein oder gross", default: "klein" },
     pillSize: { type: OptionType.NUMBER, description: "Schriftgröße in der Leiste", default: 15 },
     karaoke: { type: OptionType.BOOLEAN, description: "Aktuelle Zeile füllt sich beim Singen", default: true },
@@ -309,7 +313,7 @@ function Preview({ cover, accent, title, artist }: Look) {
 // alles, was zum Aussehen gehört (Verlauf, Timing und Tastenkürzel nicht)
 const LOOK_KEYS = [
     "design", "coverAccent", "customColor", "radius", "blur", "brightness", "align", "fontSize",
-    "fxBg", "fxPattern", "fxFont", "fxLyric", "fxCorner", "fxCard", "coverShape", "miniFree", "miniWidth", "miniScale", "windowBg", "windowSize", "eco", "tint", "vinyl", "pillPosition", "pillStyle", "pillSize", "karaoke", "miniLine", "spin", "showTabs", "showTools", "showVolume"
+    "fxBg", "fxPattern", "fxFont", "fxLyric", "fxCorner", "fxCard", "particles", "particleCount", "coverShape", "miniFree", "miniWidth", "miniScale", "windowBg", "windowSize", "eco", "tint", "vinyl", "pillPosition", "pillStyle", "pillSize", "karaoke", "miniLine", "spin", "showTabs", "showTools", "showVolume"
 ] as const;
 
 function MyDesigns() {
@@ -383,8 +387,8 @@ function Account() {
 }
 
 type Flag = "autoUpdate" | "miniFree" | "tint" | "vinyl" | "spin" | "miniLine" | "showTabs" | "showTools" | "showVolume" | "history" | "songToast" | "hotkeys" | "eco" | "karaoke" | "coverAccent";
-type Range = "miniWidth" | "miniScale" | "fontSize" | "offset" | "radius" | "blur" | "brightness" | "pillSize";
-type Choice = "coverShape" | "design" | "align" | "pillPosition" | "pillStyle" | "windowBg" | "windowSize";
+type Range = "particleCount" | "miniWidth" | "miniScale" | "fontSize" | "offset" | "radius" | "blur" | "brightness" | "pillSize";
+type Choice = "particles" | "coverShape" | "design" | "align" | "pillPosition" | "pillStyle" | "windowBg" | "windowSize";
 
 function SettingsPage(look: Look) {
     const config = settings.use();
@@ -460,6 +464,8 @@ function SettingsPage(look: Look) {
                         <h3>Show</h3>
                         {toggle("tint", "Discord in Cover-Farben", "Seitenleisten, Chat und Knöpfe wechseln mit jedem Lied")}
                         {toggle("vinyl", "Plattenspieler", "Das Cover dreht sich als Schallplatte")}
+                        {choices("particles", "Partikel", "Fliegen durch das große Fenster, im Sparmodus aus", PARTICLES)}
+                        {config.particles !== "aus" && slider("particleCount", "Menge", "Wie viele Partikel", 10, 90, 5)}
                     </section>
                     <section>
                         <h3>Fenster</h3>
@@ -738,6 +744,7 @@ function Player() {
                         <div className="vc-lyrics-bg" style={{ backgroundImage: `url(${cover})` }} />
 
                         <OwnBackground />
+                        {!config.eco && <Particles kind={config.particles} count={config.particleCount} />}
 
                         {!focus && frame.handles}
                         <div className="vc-corner">
@@ -759,6 +766,8 @@ function Player() {
                                     {config.showTools && <div className="vc-lyrics-tools">
                                         <button className="vc-lyrics-chip" title="Fügt den Link ins Chatfeld ein, sendet nichts" onClick={() => insertTextIntoChatInputBox(link(track.id) + " ")}><I n="send" />In Chat</button>
                                         <button className="vc-lyrics-chip" onClick={() => copyWithToast(link(track.id), "Link kopiert")}><I n="copy" />Link</button>
+                                        <button className="vc-lyrics-chip" title="Kopiert ein Bild vom Song, im Chat mit Strg+V einfügen" onClick={() => copyCard({ cover, title: track.name, artist: artists, line: currentLine ?? null, accent, progress: position / track.duration })
+                                            .then(() => showToast({ text: "Karte kopiert: im Chat Strg+V drücken" } as any), () => showToast({ text: "Karte ging nicht" } as any))}><I n="copy" />Karte</button>
                                         {currentLine && <button className="vc-lyrics-chip" title="Fügt die aktuelle Zeile ins Chatfeld ein, sendet nichts" onClick={() => insertTextIntoChatInputBox(`♪ ${currentLine} `)}><I n="quote" />Zeile</button>}
                                         <button className="vc-lyrics-chip" title="Sleeptimer" onClick={() => setSleep(SLEEP_STEPS[(SLEEP_STEPS.indexOf(sleep) + 1) % SLEEP_STEPS.length])}>
                                             <I n="moon" />{sleep ? `${sleep} min` : "Timer"}

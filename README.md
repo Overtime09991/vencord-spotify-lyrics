@@ -16,6 +16,7 @@
 - **Herz-Knopf, Lieder zu Playlists hinzufügen, deine Spotify-Charts**
 - **Designs:** Baukasten, Galerie mit Nummern zum Teilen, eigene Hintergrundbilder
 - **Show:** Plattenspieler und Discord in den Farben des Albumcovers
+- **Partikel** (Schnee, Sterne, Funken und mehr) und **Song-Karte** als Bild zum Einfügen in den Chat
 - Sparmodus ohne Animationen
 
 ## Installation (Windows)
