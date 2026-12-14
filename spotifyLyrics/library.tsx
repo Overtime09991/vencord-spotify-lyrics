@@ -11,6 +11,7 @@ import { Heart, isHearted, Login, LOGIN, own, queued, SCOPES, setHeart, signIn, 
 import { Brand } from "./brand";
 import { getHistory, getStats, Played, Stats } from "./extras";
 import { I, IconName } from "./icons";
+import { Rewind } from "./rewind";
 
 // Discords eigene Spotify-Verbindung, die Patches dafür kommen von SpotifyControls
 const Socket = findByPropsLazy("getActiveSocketAndDevice");
@@ -25,7 +26,7 @@ interface Entry { album?: any; artists?: Artist[]; id: string; uri: string; name
 interface Page { entries: Entry[]; raw: number; total: number; more: boolean; }
 interface Loaded { list: Entry[]; offset: number; total: number; done: boolean; }
 type View =
-    | { kind: "home" | "now" | "liked" | "search" | "profile" | "settings" | "artists" | "queue"; playlist?: undefined; }
+    | { kind: "home" | "now" | "liked" | "search" | "profile" | "settings" | "artists" | "queue" | "rewind" | "quiz"; playlist?: undefined; }
     | { kind: "playlist"; playlist: Entry; }
     | { kind: "artist"; artist: Artist; playlist?: undefined; }
     | { kind: "album"; album: Entry; playlist?: undefined; };
@@ -885,8 +886,27 @@ export async function disconnect() {
     cache.delete("liked");
 }
 
+// für die Schnellsuche: Seite wählen, auch wenn das Fenster noch zu ist
+export function goTo(kind: "home" | "now" | "liked" | "search" | "artists" | "queue" | "rewind" | "quiz" | "settings") {
+    if (lastView.kind === kind) return;
+    navigate({ kind });
+    if (lastView.kind !== kind) {
+        past.push(lastView);
+        lastView = { kind };
+    }
+}
+
+export async function findSongs(term: string) {
+    const body = await get(`/search?type=track&limit=8&q=${encodeURIComponent(term)}`);
+    return (body?.tracks?.items ?? []).map((t: any) => ({
+        label: t.name as string,
+        hint: t.artists?.[0]?.name as string,
+        run: () => play({ uris: [t.uri] })
+    }));
+}
+
 // Seitenleiste + Inhalt des großen Fensters; "children" ist die Ansicht „Läuft gerade“
-export function Library({ current, children, settingsPage }: { current?: string; children?: any; settingsPage?: any; }) {
+export function Library({ current, children, settingsPage, quiz }: { current?: string; children?: any; settingsPage?: any; quiz?: any; }) {
     const account = useMe();
     const face = faces(account);
     const [view, setView] = useState<View>(lastView);
@@ -913,7 +933,7 @@ export function Library({ current, children, settingsPage }: { current?: string;
         <>
             <aside>
                 <Brand />
-                {([["home", "home", "Start"], ["now", "music", "Läuft gerade"], ["liked", "heart", "Lieblingssongs"], ["search", "search", "Suche"], ["artists", "star", "Künstler"], ["queue", "queue", "Warteschlange"]] as const).map(([kind, icon, label]) => (
+                {([["home", "home", "Start"], ["now", "music", "Läuft gerade"], ["liked", "heart", "Lieblingssongs"], ["search", "search", "Suche"], ["artists", "star", "Künstler"], ["queue", "queue", "Warteschlange"], ["rewind", "chart", "Rückblick"], ["quiz", "game", "Quiz"]] as const).map(([kind, icon, label]) => (
                     <button key={kind} className={view.kind === kind ? "vc-nav on" : "vc-nav"} onClick={() => open({ kind })}>
                         <I n={icon} />{label}
                     </button>
@@ -946,6 +966,8 @@ export function Library({ current, children, settingsPage }: { current?: string;
                 {(view.kind === "artist" || view.kind === "album") && <button className="vc-back" onClick={back}><I n="back" />Zurück</button>}
                 {view.kind === "artists" && <ArtistsPage />}
                 {view.kind === "queue" && <Queue current={current} />}
+                {view.kind === "rewind" && <Rewind onPlay={id => play({ uris: [`spotify:track:${id}`] })} />}
+                {view.kind === "quiz" && quiz}
                 {view.kind === "artist" && <ArtistPage key={view.artist.id} artist={view.artist} current={current} />}
                 {view.kind === "album" && <AlbumPage key={view.album.id} album={view.album} current={current} />}
                 {view.kind === "now" && children}

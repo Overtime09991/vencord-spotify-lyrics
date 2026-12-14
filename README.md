@@ -22,6 +22,12 @@ Danach Spotify unter **Einstellungen > Verbindungen** verknüpfen, ein Lied absp
 - **Herz-Knopf, Lieder zu Playlists hinzufügen, deine Spotify-Charts**
 - **Designs:** Baukasten, Galerie mit Nummern zum Teilen, eigene Hintergrundbilder
 - **Deko:** Rahmen, Jahreszeiten, Partikel, Maskottchen, Cover-Rahmen, eigene Sticker
+- **Rückblick und Erfolge:** Level, Serien, Top-Lieder, deine Hörzeiten, als Bild zum Teilen
+- **Lyrics-Quiz:** welche Zeile kommt als Nächstes?
+- **Schnellsuche** mit `Strg + Alt + K`: Lieder finden und alles per Tastatur
+- **Chat-Befehle** `/overtime-song` und `/overtime-rueckblick`
+- **Jahreszeiten** mit eigenen Motiven
+- **3D-Oberfläche:** schwebende Flächen, Karten neigen sich zur Maus
 - **Song-Karte** als Bild zum Einfügen in den Chat
 - Sparmodus ohne Animationen
 

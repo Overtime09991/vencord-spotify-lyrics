@@ -23,7 +23,12 @@ import { startUpdates, stopUpdates, UpdateRow } from "./autoupdate";
 import { loadImages, OwnBackground, useHasImage, useOwnImage } from "./images";
 import { I } from "./icons";
 import { applyTint, Cinema, Vinyl } from "./show";
-import { ArtistLinks, Devices, disconnect, Library, LikeButton } from "./library";
+import { ArtistLinks, Devices, disconnect, findSongs, goTo, Library, LikeButton } from "./library";
+import { commands } from "./commands";
+import { logPlay } from "./log";
+import { tilt, untilt } from "./depth";
+import { Command, Palette } from "./palette";
+import { Quiz } from "./quiz";
 import style from "./style.css?managed";
 
 const settings = definePluginSettings({
@@ -44,6 +49,7 @@ const settings = definePluginSettings({
     align: { type: OptionType.STRING, description: "Lyrics: left oder center", default: "left" },
     pillPosition: { type: OptionType.STRING, description: "Text in der Leiste: left, center oder right", default: "center" },
     windowBg: { type: OptionType.STRING, description: "Fenster: cover, farbe oder schwarz", default: "cover" },
+    depth: { type: OptionType.BOOLEAN, description: "3D-Oberfläche: Flächen mit Tiefe, Karten neigen sich zur Maus", default: true },
     eco: { type: OptionType.BOOLEAN, description: "Sparmodus: keine Animationen und kein Weichzeichnen", default: false },
     windowSize: { type: OptionType.STRING, description: "Fenstergröße: normal oder gross", default: "normal" },
     songToast: { type: OptionType.BOOLEAN, description: "Kurze Meldung bei neuem Lied", default: false },
@@ -86,6 +92,7 @@ const PAGES = [
 ] as const;
 const KEYS = [
     ["Strg + Alt + L", "Spotify-Fenster öffnen und schließen"],
+    ["Strg + Alt + K", "Schnellsuche: Lieder und Befehle"],
     ["Strg + Alt + Leertaste", "Play / Pause, überall in Discord"],
     ["Strg + Alt + ← →", "Lied zurück oder weiter"],
     ["Leertaste", "Play / Pause im offenen Fenster"],
@@ -328,7 +335,7 @@ function Preview({ cover, accent, title, artist }: Look) {
 // alles, was zum Aussehen gehört (Verlauf, Timing und Tastenkürzel nicht)
 const LOOK_KEYS = [
     "design", "coverAccent", "customColor", "radius", "blur", "brightness", "align", "fontSize",
-    "fxBg", "fxPattern", "fxFont", "fxLyric", "fxCorner", "fxCard", "particles", "particleCount", "frame", "season", "mascot", "coverFrame", "bar", "buttons", "dcParticles", "dcFrame", "dcImage", "dcOpacity", "coverShape", "miniFree", "miniWidth", "miniScale", "windowBg", "windowSize", "eco", "tint", "vinyl", "pillPosition", "pillStyle", "pillSize", "karaoke", "miniLine", "spin", "showTabs", "showTools", "showVolume"
+    "fxBg", "fxPattern", "fxFont", "fxLyric", "fxCorner", "fxCard", "particles", "particleCount", "frame", "season", "mascot", "coverFrame", "bar", "buttons", "dcParticles", "dcFrame", "dcImage", "dcOpacity", "coverShape", "miniFree", "miniWidth", "miniScale", "windowBg", "windowSize", "depth", "eco", "tint", "vinyl", "pillPosition", "pillStyle", "pillSize", "karaoke", "miniLine", "spin", "showTabs", "showTools", "showVolume"
 ] as const;
 
 function MyDesigns() {
@@ -401,7 +408,7 @@ function Account() {
     );
 }
 
-type Flag = "dcImage" | "autoUpdate" | "miniFree" | "tint" | "vinyl" | "spin" | "miniLine" | "showTabs" | "showTools" | "showVolume" | "history" | "songToast" | "hotkeys" | "eco" | "karaoke" | "coverAccent";
+type Flag = "dcImage" | "autoUpdate" | "miniFree" | "tint" | "vinyl" | "spin" | "miniLine" | "showTabs" | "showTools" | "showVolume" | "history" | "songToast" | "hotkeys" | "depth" | "eco" | "karaoke" | "coverAccent";
 type Range = "dcOpacity" | "particleCount" | "miniWidth" | "miniScale" | "fontSize" | "offset" | "radius" | "blur" | "brightness" | "pillSize";
 type Choice = "frame" | "season" | "mascot" | "coverFrame" | "bar" | "buttons" | "dcParticles" | "dcFrame" | "particles" | "coverShape" | "design" | "align" | "pillPosition" | "pillStyle" | "windowBg" | "windowSize";
 
@@ -485,6 +492,7 @@ function SettingsPage(look: Look) {
                     <section>
                         <h3>Fenster</h3>
                         {choices("windowBg", "Hintergrund", "Was hinter dem großen Fenster liegt", [["cover", "Cover"], ["farbe", "Farbverlauf"], ["schwarz", "Schwarz"]])}
+                        {toggle("depth", "3D-Oberfläche", "Schwebende Flächen, Karten neigen sich zur Maus")}
                         {choices("windowSize", "Größe", "Normal oder fast bildschirmfüllend", [["normal", "Normal"], ["gross", "Groß"]])}
                     </section>
                     <section>
@@ -683,7 +691,9 @@ function Player() {
     useEffect(() => {
         if (!history || !track?.id || !playing || position < 30000 || recorded.current === track.id) return;
         recorded.current = track.id;
-        recordPlay({ id: track.id, name: track.name, artist: track.artists[0].name, cover: track.album.image?.url });
+        const played = { id: track.id, name: track.name, artist: track.artists[0].name, cover: track.album.image?.url };
+        recordPlay(played);
+        logPlay({ ...played, t: Date.now(), ms: track.duration });
     });
 
     useEffect(() => {
@@ -695,11 +705,37 @@ function Player() {
         return () => clearTimeout(timer);
     }, [sleep]);
 
+    const [palette, setPalette] = useState(false);
+    useEffect(() => {
+        const onKey = (e: KeyboardEvent) => {
+            if (!config.hotkeys || !e.ctrlKey || !e.altKey || e.code !== "KeyK") return;
+            e.preventDefault();
+            e.stopPropagation();
+            setPalette(p => !p);
+        };
+        window.addEventListener("keydown", onKey, true);
+        return () => window.removeEventListener("keydown", onKey, true);
+    }, [config.hotkeys]);
+
+    function paletteCommands(): Command[] {
+        const show = (label: string, kind: Parameters<typeof goTo>[0]) => ({ label, hint: "Seite", run: () => { goTo(kind); setOpen(true); } });
+        return [
+            { label: SpotifyStore.isPlaying ? "Pause" : "Abspielen", run: () => SpotifyStore.setPlaying(!SpotifyStore.isPlaying) },
+            { label: "Nächstes Lied", run: () => SpotifyStore.next() },
+            { label: "Voriges Lied", run: () => SpotifyStore.prev() },
+            show("Rückblick", "rewind"), show("Lyrics-Quiz", "quiz"), show("Lieblingssongs", "liked"),
+            show("Läuft gerade", "now"), show("Einstellungen", "settings"),
+            ...Object.keys(PRESETS).map(name => ({ label: `Look: ${name}`, hint: "Design", run: () => { Object.assign(settings.store, PRESETS[name as keyof typeof PRESETS]); } }))
+        ];
+    }
+
     // Esc schließt das Fenster
     useEffect(() => {
         if (!open) return;
         const close = (e: KeyboardEvent) => {
             const typing = (e.target as HTMLElement).closest?.("input, textarea, [contenteditable=true]");
+            // die Schnellsuche liegt darüber und hat ihre eigenen Tasten
+            if ((e.target as HTMLElement).closest?.(".vc-palette")) return;
             if (e.key === "Escape") cinema ? setCinema(false) : focus ? setFocus(false) : setOpen(false);
             else if (typing || e.ctrlKey || e.altKey || e.metaKey) return;
             else if (e.code === "KeyF") setFocus(f => !f);
@@ -796,9 +832,10 @@ function Player() {
                 accent={season?.accent ?? accent}
             />
 
+            {palette && ReactDOM.createPortal(<Palette commands={paletteCommands()} search={findSongs} close={() => setPalette(false)} />, document.body)}
             {open && ReactDOM.createPortal(
                 <div className="vc-lyrics-backdrop" onMouseDown={e => e.target === e.currentTarget && setOpen(false)}>
-                    <div className={`vc-lyrics-window design-${config.design} bg-${config.windowBg} size-${config.windowSize} shape-${config.coverShape} bar-${config.bar} btn-${config.buttons} ${fxClass(config)}${hasImage ? " has-image" : ""}${focus ? " focus" : ""}`} style={{ ...lookVars(config, season?.accent ?? accent), ...(!focus && frame.style) }}>
+                    <div className={`vc-lyrics-window design-${config.design} bg-${config.windowBg} size-${config.windowSize} shape-${config.coverShape} bar-${config.bar} btn-${config.buttons} ${fxClass(config)}${hasImage ? " has-image" : ""}${focus ? " focus" : ""}${config.depth ? " d3" : ""}`} style={{ ...lookVars(config, season?.accent ?? accent), ...(!focus && frame.style) }} onMouseMove={config.depth && !config.eco ? tilt : undefined} onMouseLeave={untilt}>
                         <div className="vc-lyrics-bg" style={{ backgroundImage: `url(${cover})` }} />
 
                         <Welcome choices={Object.keys(PRESETS)} choose={name => Object.assign(settings.store, { fxBg: 0, fxPattern: 0, fxFont: 0, fxLyric: 0, fxCorner: 0, fxCard: 0 }, PRESETS[name as keyof typeof PRESETS])} />
@@ -819,7 +856,7 @@ function Player() {
 
                         {cinema && <Cinema lines={lyrics.lines} active={active} fill={fill} status={lyrics.status} cover={cover} title={track.name} artist={artists} />}
 
-                        <Library current={track.id} settingsPage={<SettingsPage cover={cover} accent={season?.accent ?? accent} title={track.name} artist={artists} />}>
+                        <Library current={track.id} quiz={<Quiz song={track.id ?? track.name} lines={lyrics.lines.length ? lyrics.lines.map(l => l.text) : (lyrics.plain ?? "").split("\n")} />} settingsPage={<SettingsPage cover={cover} accent={season?.accent ?? accent} title={track.name} artist={artists} />}>
                             <div className="vc-now">
                                 <div className="vc-now-cover">
                                     {config.coverFrame !== "aus"
@@ -943,6 +980,7 @@ export default definePlugin({
     dependencies: ["SpotifyControls"],
     managedStyle: style,
     settings,
+    commands,
 
     start() {
         loadFrame();

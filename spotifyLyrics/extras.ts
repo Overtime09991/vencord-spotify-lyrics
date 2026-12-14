@@ -1,6 +1,8 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
 import * as DataStore from "@api/DataStore";
 
+import { clearLog } from "./log";
+
 const HISTORY_KEY = "SpotifyLyrics_history";
 const STATS_KEY = "SpotifyLyrics_stats";
 
@@ -21,6 +23,8 @@ export async function recordPlay(song: Played) {
 }
 
 export async function clearData() {
+    await clearLog();
+    await DataStore.del("SpotifyLyrics_quizbest");
     await DataStore.del(HISTORY_KEY);
     await DataStore.del(STATS_KEY);
 }

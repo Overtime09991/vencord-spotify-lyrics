@@ -29,7 +29,9 @@ const PATHS = {
     external: "M14 4h6v6M20 4l-9 9M18 14v6H4V6h6",
     disc: "M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM12 10a2 2 0 1 0 0 4 2 2 0 0 0 0-4z",
     back: "M15 5l-7 7 7 7",
-    film: "M4 5h16v14H4zM8 5v14M16 5v14M4 12h4M16 12h4"
+    film: "M4 5h16v14H4zM8 5v14M16 5v14M4 12h4M16 12h4",
+    chart: "M4 20V10M10 20V4M16 20v-7M22 20H2",
+    game: "M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.3-1 .9-1 1.7M12 17h.01"
 };
 
 export type IconName = keyof typeof PATHS;
